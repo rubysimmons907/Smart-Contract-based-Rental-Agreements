@@ -1,0 +1,16 @@
+[project]
+name = "Smart-Contract-based-Rental-Agreements"
+description = "A comprehensive blockchain-based rental agreement system built on Stacks blockchain using Clarity smart contracts."
+authors = ["rubysimmons907 <rubysimmons907@gmail.com>"]
+telemetry = true
+cache_dir = "./.cache"
+requirements = []
+
+[contracts.Smart-Contract-based-Rental-Agreements]
+path = "contracts/Smart-Contract-based-Rental-Agreements.clar"
+clarity_version = 3
+epoch = "3.0"
+
+[repl]
+costs_version = 3
+parser_version = 2
