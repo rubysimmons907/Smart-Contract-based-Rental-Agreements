@@ -2,6 +2,30 @@
 name = "devnet"
 deployment_fee_rate = 10
 
+[[network.accounts]]
+name = "deployer"
+mnemonic = "twice kind fence tip hidden tilt action fragile skin nothing glory cousin green tomorrow spring wrist shed math olympic multiply hip blue scout claw"
+balance = 1000000000000000
+
+[[network.accounts]]
+name = "wallet_1"
+mnemonic = "sell invite acquire kitten bamboo drastic junk purchase pizza loan spread legal slice shed rough embark inspire label lock unaware mismatch identify person economy"
+balance = 1000000000000000
+
+[[network.accounts]]
+name = "wallet_2"
+mnemonic = "hold excess usual excess ring elephant install account glad dry fragile donkey gaze humble truck breeze nation gasp vacuum limb head keep delay hospital"
+balance = 1000000000000000
+
+[[network.accounts]]
+name = "wallet_3"
+mnemonic = "board list obtain sugar hour worth raven scout denial thunder horse logic fury scorpion fold genuine phrase wealth news aim below celery when cabin"
+balance = 1000000000000000
+
+[[network.accounts]]
+name = "wallet_4"
+mnemonic = "hand inmate canvas head lunar naive increase recycle dog ecology inhale december wide bubble burp precise useful burden ramp snake tower screen fish buffalo"
+balance = 1000000000000000
 [accounts.deployer]
 mnemonic = "twice kind fence tip hidden tilt action fragile skin nothing glory cousin green tomorrow spring wrist shed math olympic multiply hip blue scout claw"
 balance = 100_000_000_000_000

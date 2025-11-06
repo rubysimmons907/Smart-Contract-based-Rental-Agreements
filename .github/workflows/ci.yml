@@ -1,0 +1,32 @@
+name: CI
+on: [push]
+jobs:
+  tests:
+    name: "Smart-Contract-based-Rental-Agreements"
+    runs-on: ubuntu-latest
+    steps:
+      - name: "Checkout code"
+        uses: actions/checkout@v3
+      - name: "Validate Clarity syntax"
+        run: |
+          # Check for basic Clarity syntax patterns
+          if grep -q "define-public\|define-read-only\|define-constant" contracts/*.clar; then
+            echo "✅ Found Clarity function definitions"
+          else
+            echo "❌ No Clarity functions found"
+            exit 1
+          fi
+          
+          # Check for balanced parentheses (basic validation)
+          python3 -c "
+          import sys
+          with open('contracts/Smart-Contract-based-Rental-Agreements.clar', 'r') as f:
+              content = f.read()
+          if content.count('(') == content.count(')'):
+              print('✅ Parentheses are balanced')
+          else:
+              print('❌ Unbalanced parentheses')
+              sys.exit(1)
+          "
+          
+          echo "✅ Basic syntax validation passed"
