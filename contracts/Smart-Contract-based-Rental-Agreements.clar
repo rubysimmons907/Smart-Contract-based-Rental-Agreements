@@ -1,6 +1,7 @@
 (define-data-var next-property-id uint u1)
 (define-data-var next-maintenance-id uint u1)
 (define-data-var contract-owner principal 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM)
+(define-data-var contract-owner principal tx-sender)
 
 (define-constant ERR_UNAUTHORIZED (err u100))
 (define-constant ERR_NOT_FOUND (err u101))
