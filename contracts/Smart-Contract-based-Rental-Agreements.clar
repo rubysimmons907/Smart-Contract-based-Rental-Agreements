@@ -1,6 +1,6 @@
 (define-data-var next-property-id uint u1)
 (define-data-var next-maintenance-id uint u1)
-(define-data-var contract-owner principal tx-sender)
+(define-data-var contract-owner principal 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM)
 
 (define-constant ERR_UNAUTHORIZED (err u100))
 (define-constant ERR_NOT_FOUND (err u101))
@@ -503,7 +503,13 @@
         lease-data (begin
             (asserts! (is-eq (get tenant lease-data) tx-sender) ERR_UNAUTHORIZED)
             (asserts! (get active lease-data) ERR_LEASE_NOT_ACTIVE)
-            (asserts! (or (is-eq priority "low") (is-eq priority "medium") (is-eq priority "high") (is-eq priority "urgent"))
+            (asserts!
+                (or
+                    (is-eq priority "low")
+                    (is-eq priority "medium")
+                    (is-eq priority "high")
+                    (is-eq priority "urgent")
+                )
                 ERR_INVALID_PRIORITY
             )
             (let ((maintenance-id (var-get next-maintenance-id)))
@@ -536,27 +542,34 @@
     (match (get-maintenance-request maintenance-id)
         request-data (match (get-property (get property-id request-data))
             property-data (begin
-                (asserts! (is-eq (get landlord property-data) tx-sender) ERR_UNAUTHORIZED)
-                (asserts! (or 
-                    (is-eq new-status "pending")
-                    (is-eq new-status "approved")
-                    (is-eq new-status "in-progress")
-                    (is-eq new-status "completed")
-                    (is-eq new-status "rejected")
-                ) ERR_INVALID_MAINTENANCE_STATUS)
-                (asserts! (not (is-eq (get status request-data) "completed")) ERR_MAINTENANCE_ALREADY_COMPLETED)
-                (let (
-                    (updated-request (merge request-data {
+                (asserts! (is-eq (get landlord property-data) tx-sender)
+                    ERR_UNAUTHORIZED
+                )
+                (asserts!
+                    (or
+                        (is-eq new-status "pending")
+                        (is-eq new-status "approved")
+                        (is-eq new-status "in-progress")
+                        (is-eq new-status "completed")
+                        (is-eq new-status "rejected")
+                    )
+                    ERR_INVALID_MAINTENANCE_STATUS
+                )
+                (asserts! (not (is-eq (get status request-data) "completed"))
+                    ERR_MAINTENANCE_ALREADY_COMPLETED
+                )
+                (let ((updated-request (merge request-data {
                         status: new-status,
                         estimated-cost: estimated-cost,
                         contractor: contractor,
                         completed-at: (if (is-eq new-status "completed")
                             (some stacks-block-height)
                             (get completed-at request-data)
-                        )
-                    }))
-                )
-                    (map-set maintenance-requests { maintenance-id: maintenance-id } updated-request)
+                        ),
+                    })))
+                    (map-set maintenance-requests { maintenance-id: maintenance-id }
+                        updated-request
+                    )
                     (ok true)
                 )
             )
@@ -573,8 +586,8 @@
     (match (get-maintenance-request maintenance-id)
         request-data (match (get-property (get property-id request-data))
             property-data (begin
-                (asserts! 
-                    (or 
+                (asserts!
+                    (or
                         (is-eq (get landlord property-data) tx-sender)
                         (match (get contractor request-data)
                             contractor-principal (is-eq contractor-principal tx-sender)
@@ -583,7 +596,9 @@
                     )
                     ERR_UNAUTHORIZED
                 )
-                (asserts! (is-eq (get status request-data) "in-progress") ERR_INVALID_MAINTENANCE_STATUS)
+                (asserts! (is-eq (get status request-data) "in-progress")
+                    ERR_INVALID_MAINTENANCE_STATUS
+                )
                 (map-set maintenance-requests { maintenance-id: maintenance-id }
                     (merge request-data {
                         status: "completed",
@@ -600,12 +615,56 @@
 )
 
 (define-read-only (get-maintenance-requests-by-property (property-id uint))
-    (ok property-id) ;; Placeholder - in real implementation would iterate through all requests
+    (ok property-id)
+    ;; Placeholder - in real implementation would iterate through all requests
 )
 
 (define-read-only (get-maintenance-cost-estimate (maintenance-id uint))
     (match (get-maintenance-request maintenance-id)
         request-data (ok (get estimated-cost request-data))
         ERR_MAINTENANCE_NOT_FOUND
+    )
+)
+
+(define-map property-metadata
+    { property-id: uint }
+    {
+        uri: (string-ascii 200),
+        updated-by: principal,
+        updated-at: uint,
+        version: uint,
+    }
+)
+
+(define-read-only (get-property-metadata (property-id uint))
+    (map-get? property-metadata { property-id: property-id })
+)
+
+(define-public (set-property-metadata
+        (property-id uint)
+        (uri (string-ascii 200))
+    )
+    (match (get-property property-id)
+        property-data (begin
+            (asserts! (is-eq (get landlord property-data) tx-sender)
+                ERR_UNAUTHORIZED
+            )
+            (let (
+                    (existing (map-get? property-metadata { property-id: property-id }))
+                    (next-version (match existing
+                        d (+ (get version d) u1)
+                        u1
+                    ))
+                )
+                (map-set property-metadata { property-id: property-id } {
+                    uri: uri,
+                    updated-by: tx-sender,
+                    updated-at: stacks-block-height,
+                    version: next-version,
+                })
+                (ok true)
+            )
+        )
+        ERR_NOT_FOUND
     )
 )
